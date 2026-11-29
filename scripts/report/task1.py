@@ -230,8 +230,11 @@ def ppl_fmt(v):
 
 
 def tab1_summary():
+    """main summary table; the Q3-block rows (identical to Q2) are omitted here and kept in tabA_t1_full."""
     rows = []
     for r in ROWS:
+        if r != "MID" and r[1].startswith("q3_mixed"):
+            continue
         if r == "MID":
             rows.append("MID")
             continue
