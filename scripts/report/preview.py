@@ -22,8 +22,10 @@ def main():
         if p.suffix == ".pdf":
             body.append(f"\\noindent\\includegraphics{{{rel}}}\\par")
         else:
-            body.append(f"{{\\footnotesize\\setbox0=\\hbox{{\\input{{{rel}}}}}"
-                        f"\\typeout{{TABWIDTH {rel} \\the\\wd0}}\\noindent\\box0}}\\par")
+            body.append(f"{{\\footnotesize\\renewcommand{{\\arraystretch}}{{0.88}}\\setbox0=\\vbox{{\\hbox{{\\input{{{rel}}}}}}}"
+                        f"\\dimen0=\\ht0\\advance\\dimen0 by \\dp0\\typeout{{TABH88 {rel} \\the\\dimen0}}}}")
+            body.append(f"{{\\footnotesize\\setbox0=\\hbox{{\\input{{{rel}}}}}\\dimen0=\\ht0\\advance\\dimen0 by \\dp0"
+                        f"\\typeout{{TABWIDTH {rel} \\the\\wd0\\space h\\the\\dimen0}}\\noindent\\box0}}\\par")
         body.append("\\clearpage")
     doc = "\n".join([
         "\\documentclass[10pt]{article}",
@@ -35,9 +37,12 @@ def main():
     r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "preview_all.tex"], cwd=FIGS,
                        capture_output=True, text=True)
     log = (FIGS / "preview_all.log").read_text(errors="ignore")
-    widths = re.findall(r"TABWIDTH (\S+) ([\d.]+)pt", log)
-    lines = [f"{f}\t{float(w) / 72.27:.2f} in" + ("\tWIDER THAN 5.5 in" if float(w) / 72.27 > 5.5 else "")
-             for f, w in widths]
+    widths = re.findall(r"TABWIDTH (\S+) ([\d.]+)pt\s*h([\d.]+)pt", log)
+    h88 = dict(re.findall(r"TABH88 (\S+) ([\d.]+)pt", log))
+    # 8 pt (\footnotesize) width x height at \arraystretch 1.0, and height at \arraystretch 0.88
+    lines = [f"{f}\t{float(w) / 72.27:.2f} x {float(h) / 72.27:.2f} in\t(h @0.88: {float(h88[f]) / 72.27:.2f} in)"
+             + ("\tWIDER THAN 5.5 in" if float(w) / 72.27 > 5.5 else "")
+             + ("\tTALLER THAN 8 in" if float(h) / 72.27 > 8 else "") for f, w, h in widths]
     (FIGS / "table_widths.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     if r.returncode != 0:

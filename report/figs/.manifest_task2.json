@@ -44,7 +44,10 @@
   "report/figs/task2/tabA_t2_mqar_full.tex",
   "scripts/report/task2.py",
   [
-   "results/task2/partB/summary.json"
+   "results/task2/partB/summary.json",
+   "results/task2/partB/runs/dense_K16_mixed_s6304.json",
+   "results/task2/partB/runs/dense_K16_mixed_s6305.json",
+   "results/task2/partB/runs/dense_K16_mixed_s6306.json"
   ]
  ],
  [

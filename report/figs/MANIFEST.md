@@ -9,7 +9,8 @@
 | `report/figs/task1/tab1_qualitative.tex` | `scripts/report/task1.py` | `results/task1/qualitative.json`, `results/task1/baseline/hellaswag.jsonl`, `results/task1/p1_mag_s50/hellaswag.jsonl`, `results/task1/p2_wanda_s50/hellaswag.jsonl`, `results/task1/p3_owl_s50/hellaswag.jsonl`, `results/task1/q2_awq_int4/hellaswag.jsonl`, `results/task1/q3proj_b4/hellaswag.jsonl`, `results/task1/q2_awq_int3/hellaswag.jsonl` |
 | `report/figs/task1/tab1_resources.tex` | `scripts/report/task1.py` | `results/task1/summary_all.json`, `results/task1/diagnostics.json`, `results/task1/baseline/summary.json`, `results/task1/p2_wanda_s50/summary.json`, `results/task1/p2_wanda_2of4/summary.json`, `results/task1/q2_awq_int8/summary.json`, `results/task1/q2_awq_int4/summary.json`, `results/task1/q2_awq_int3/summary.json` |
 | `report/figs/task1/tab1_summary.tex` | `scripts/report/task1.py` | `results/task1/summary_all.json` |
-| `report/figs/task1/tabA_t1_full.tex` | `scripts/report/task1.py` | `results/task1/summary_all.json` |
+| `report/figs/task1/tabA_t1_full_hs.tex` | `scripts/report/task1.py` | `results/task1/summary_all.json` |
+| `report/figs/task1/tabA_t1_full_ppl.tex` | `scripts/report/task1.py` | `results/task1/summary_all.json` |
 | `report/figs/task1/tabA_t1_p3grid.tex` | `scripts/report/task1.py` | `results/task1/diagnostics.json`, `results/task1/p3_selection.json` |
 | `report/figs/task1/tabA_t1_pruning_diag.tex` | `scripts/report/task1.py` | `results/task1/pruning_stats.json` |
 | `report/figs/task1/tabA_t1_qualitative_all.tex` | `scripts/report/task1.py` | `results/task1/qualitative.json`, `results/task1/baseline/hellaswag.jsonl`, `results/task1/p1_mag_s50/hellaswag.jsonl`, `results/task1/p2_wanda_s50/hellaswag.jsonl`, `results/task1/p3_owl_s50/hellaswag.jsonl`, `results/task1/q2_awq_int4/hellaswag.jsonl`, `results/task1/q3proj_b4/hellaswag.jsonl`, `results/task1/q2_awq_int3/hellaswag.jsonl` |
@@ -28,7 +29,7 @@
 | `report/figs/task2/tabA_t2_kv_breakdown.tex` | `scripts/report/task2.py` | `results/task2/partC/quality_s0.jsonl`, `results/task2/partC/quality_s1.jsonl` |
 | `report/figs/task2/tabA_t2_kv_generations.tex` | `scripts/report/task2.py` | `results/task2/partC/summary.json` |
 | `report/figs/task2/tabA_t2_mqar_bins.tex` | `scripts/report/task2.py` | `results/task2/partB/summary.json` |
-| `report/figs/task2/tabA_t2_mqar_full.tex` | `scripts/report/task2.py` | `results/task2/partB/summary.json` |
+| `report/figs/task2/tabA_t2_mqar_full.tex` | `scripts/report/task2.py` | `results/task2/partB/summary.json`, `results/task2/partB/runs/dense_K16_mixed_s6304.json`, `results/task2/partB/runs/dense_K16_mixed_s6305.json`, `results/task2/partB/runs/dense_K16_mixed_s6306.json` |
 | `report/figs/task2/tabA_t2_packed.tex` | `scripts/report/task2.py` | `results/task2/partC/summary.json` |
 | `report/figs/task2/tabA_t2_partA_full.tex` | `scripts/report/task2.py` | `results/task2/partA/timing.jsonl`, `results/task2/partA/correctness.json` |
 | `report/figs/task3/fig6_distill_align.pdf` | `scripts/report/task3.py` | `results/task3/summary.json`, `results/task3/align_rows.jsonl.gz`, `results/task3/distill_off_s6304.json`, `results/task3/distill_off_s6305.json`, `results/task3/distill_on_s6304.json`, `results/task3/distill_on_s6305.json` |
@@ -45,3 +46,4 @@
 | `report/figs/task3/tabA_t3_fixed64.tex` | `scripts/report/task3.py` | `results/task3/summary.json` |
 | `report/figs/task3/tabA_t3_merge.tex` | `scripts/report/task3.py` | `results/task3/summary.json` |
 | `report/figs/task3/tabA_t3_workload.tex` | `scripts/report/task3.py` | `results/task3/summary.json`, `results/task3/step6_g2.jsonl`, `results/task3/step6_g4.jsonl` |
+| `report/figs/task3/tabA_t3_workload_len.tex` | `scripts/report/task3.py` | `results/task3/summary.json`, `results/task3/step6_g2.jsonl`, `results/task3/step6_g4.jsonl` |

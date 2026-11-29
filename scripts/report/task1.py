@@ -358,25 +358,45 @@ def tab_qual(name, cases_sel):
     R.record(p, S, ["results/task1/qualitative.json"] + [f"results/task1/{c}/hellaswag.jsonl" for _, c in QCFG])
 
 
+def _sci(v, signed=False):
+    t = f"{v:+.2e}" if signed else f"{v:.2e}"
+    m, e = t.split("e")
+    return (m + "e" + str(int(e))).replace("-", "$-$")
+
+
+def _dppl(c):
+    """dPPL vs FP16 with 95% CI; >= 1e4 in scientific notation (e.g. +1.58e6), > 1000 integer, else 2 decimals."""
+    if not c:
+        return ""
+    if abs(c["point"]) >= 1e4:
+        return f"{_sci(c['point'], True)} [{_sci(c['ci_low'])}, {_sci(c['ci_high'])}]"
+    return R.ci(c, fmt="{:.0f}" if abs(c["point"]) > 1000 else "{:.2f}")
+
+
 def tabA_full():
-    rows = []
+    """full vs-FP16 contrasts, split into a perplexity fragment and a HellaSwag fragment (portrait appendix)."""
+    ppl, hs = [], []
     for r in ROWS:
         if r == "MID":
-            rows.append("MID")
+            if ppl:
+                ppl.append("MID")
+                hs.append("MID")
             continue
         lab, c = r
         if c == "baseline":
             continue
         x = C[c]
         vb = x["hellaswag"].get("vs_baseline", {})
-        big = x["wikitext2"]["ppl"] > 1000
-        fmt = "{:.0f}" if big else "{:.2f}"
-        rows.append([lab, R.ci(x["wikitext2"]["vs_baseline"]["ppl"], fmt=fmt), R.ci(x["c4"]["vs_baseline"]["ppl"], fmt=fmt),
-                     R.ci(vb.get("acc_norm@512"), 100, "{:.1f}"),
-                     R.ci(vb.get("acc_norm@2000"), 100, "{:.1f}") if x["hellaswag_n"] >= 2000 else ""])
-    p = R.write_tab(1, "tabA_t1_full.tex", "lrrrr",
-                    ["Condition", "$\\Delta$PPL WT2", "$\\Delta$PPL C4", "$\\Delta$acc\\_n@512 (pp)",
-                     "$\\Delta$acc\\_n@2000 (pp)"], rows, "% all vs FP16; paired bootstrap 95% CI, 2,000 resamples")
+        ppl.append([lab, _dppl(x["wikitext2"]["vs_baseline"]["ppl"]), _dppl(x["c4"]["vs_baseline"]["ppl"])])
+        hs.append([lab, R.ci(vb.get("acc_norm@512"), 100, "{:.1f}"),
+                   R.ci(vb.get("acc_norm@2000"), 100, "{:.1f}") if x["hellaswag_n"] >= 2000 else ""])
+    note = "% all vs FP16; paired bootstrap 95% CI, 2,000 resamples"
+    p = R.write_tab(1, "tabA_t1_full_ppl.tex", "lrr",
+                    ["Condition", "$\\Delta$PPL WT2 [95\\% CI]", "$\\Delta$PPL C4 [95\\% CI]"], ppl, note)
+    R.record(p, S, [SUM])
+    p = R.write_tab(1, "tabA_t1_full_hs.tex", "lrr",
+                    ["Condition", "$\\Delta$acc\\_norm @512 (pp) [95\\% CI]", "$\\Delta$acc\\_norm @2000 (pp) [95\\% CI]"],
+                    hs, note + "; blank = not evaluated on the 2,000-example set")
     R.record(p, S, [SUM])
 
 

@@ -334,12 +334,15 @@ def tabA_misc():
 
 
 def tabA_workload():
-    """Speculative outcomes by workload and by realised output-length bin, every draft, both gamma."""
-    rows = []
-    eos64 = {}
-    for g in (2, 4):
-        rows.append([f"\\multicolumn{{6}}{{l}}{{\\textit{{$\\gamma$={g}}}}}"])
-        for kind in ("workload", "length"):
+    """Speculative outcomes, every draft, both gamma; two portrait fragments: by workload (tabA_t3_workload) and by
+    realised output-length bin (tabA_t3_workload_len)."""
+    common = ("acc/exam. = accepted / examined draft tokens; passes/tok = target forward passes per generated token; "
+              "latency ratio = spec / adjacent target-only; n = runs (prompts). All 5 drafts shown (no averaging).")
+    for kind, name in (("workload", "tabA_t3_workload.tex"), ("length", "tabA_t3_workload_len.tex")):
+        rows = []
+        eos64 = {}
+        for g in (2, 4):
+            rows.append([f"\\multicolumn{{6}}{{l}}{{\\textit{{$\\gamma$={g}}}}}"])
             segs = ["math", "familiar", "shifted"] if kind == "workload" else ["[1,16]", "[17,32]", "[33,63]", "[64,64]"]
             for sg in segs:
                 for k, d in enumerate(DRAFTS):
@@ -359,18 +362,20 @@ def tabA_workload():
                     rows.append([lab if k == 0 else "", LAB[d], f"{x['accepted_over_examined']:.3f}",
                                  f"{x['target_passes_per_token']:.3f}", R.ci(ci_, 1, "{:.2f}", signed=False), n])
                 rows.append("MID")
-    rows.pop()
-    n64 = sum(eos64.values())
-    note = ("% segment rows: workload (math / familiar / shifted), then realised output length in tokens (EOS-aware "
-            "64-token cap). acc/exam. = accepted / examined draft tokens; passes/tok = target forward passes per "
-            "generated token; latency ratio = spec / adjacent target-only. Workload: mean of per-prompt ratios "
-            "(averaged over the 2 reps), 95% bootstrap CI over prompts. Length bins: mean over runs, 95% bootstrap CI "
-            "clustered by prompt (a prompt's 2 reps can fall in different bins). n = runs (prompts). "
-            f"The 64 bin includes {n64} run(s) that emitted EOS as the 64th token. All 5 drafts shown (no averaging).")
-    p = R.write_tab(3, "tabA_t3_workload.tex", "llrrrr",
-                    ["Segment", "Draft", "acc/exam.", "passes/tok", "latency ratio [95\\% CI]", "n runs (prompts)"],
-                    rows, note)
-    R.record(p, S, [SUM, "results/task3/step6_g2.jsonl", "results/task3/step6_g4.jsonl"])
+        rows.pop()
+        if kind == "workload":
+            note = ("% by workload (math / familiar / shifted). Latency ratio: mean of per-prompt ratios (averaged over "
+                    "the 2 reps), 95% bootstrap CI over prompts. " + common)
+            head = "Workload"
+        else:
+            note = ("% by realised output length in tokens (EOS-aware 64-token cap). Latency ratio: mean over runs, 95% "
+                    "bootstrap CI clustered by prompt (a prompt's 2 reps can fall in different bins). The 64 bin "
+                    f"includes {sum(eos64.values())} run(s) that emitted EOS as the 64th token. " + common)
+            head = "Output tokens"
+        p = R.write_tab(3, name, "llrrrr",
+                        [head, "Draft", "acc/exam.", "passes/tok", "latency ratio [95\\% CI]", "n runs (prompts)"],
+                        rows, note)
+        R.record(p, S, [SUM, "results/task3/step6_g2.jsonl", "results/task3/step6_g4.jsonl"])
 
 
 def main():

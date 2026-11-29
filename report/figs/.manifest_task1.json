@@ -79,7 +79,14 @@
   ]
  ],
  [
-  "report/figs/task1/tabA_t1_full.tex",
+  "report/figs/task1/tabA_t1_full_ppl.tex",
+  "scripts/report/task1.py",
+  [
+   "results/task1/summary_all.json"
+  ]
+ ],
+ [
+  "report/figs/task1/tabA_t1_full_hs.tex",
   "scripts/report/task1.py",
   [
    "results/task1/summary_all.json"

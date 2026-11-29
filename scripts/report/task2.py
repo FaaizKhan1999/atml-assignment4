@@ -138,6 +138,16 @@ def mask_control():
     return {c: st.mean(v) for c, v in vals.items()}
 
 
+def mask_control_stats():
+    """test-time W=64 mask on the dense K16 mixed models: mean and sample sd over the 3 seeds."""
+    vals = defaultdict(list)
+    for s in (6304, 6305, 6306):
+        r = R.load(f"{PB}/runs/dense_K16_mixed_s{s}.json")
+        for c, v in r["test_with_window_mask_at_test_time"].items():
+            vals[c].append(v["acc"])
+    return {c: {"mean": st.mean(v), "sd": st.stdev(v)} for c, v in vals.items()}
+
+
 def trained_cell(g):
     if g == "MASK":
         return "K16_mixed"
@@ -259,15 +269,25 @@ def tab2_mqar_resources():
 
 def tabA_mqar_full():
     G = R.load(f"{PB}/summary.json")["groups"]
+    mc = mask_control_stats()
     rows = []
     for g, lab in GROUP_ROWS:
-        if g == "MASK":
-            continue
-        t = G[g]["test"]
-        rows.append([lab] + [f"{t[c]['mean']:.3f}$\\pm${t[c]['sd']:.3f}" for c in CELLS])
-    p = R.write_tab(2, "tabA_t2_mqar_full.tex", "l" + "r" * 9, ["Group"] + [c.replace("_", " ") for c in CELLS], rows,
-                    "% mean +/- sd over seeds 6304/6305/6306; LANDSCAPE recommended")
-    R.record(p, S, [f"{PB}/summary.json"])
+        t = mc if g == "MASK" else G[g]["test"]
+        tc = trained_cell(g)
+        for k, K in enumerate((4, 8, 16)):
+            cells = []
+            for reg in ("near", "far", "mixed"):
+                c = f"K{K}_{reg}"
+                v = f"{t[c]['mean']:.3f}$\\pm${t[c]['sd']:.3f}"
+                cells.append(f"\\textbf{{\\boldmath {v}}}" if c == tc else v)
+            rows.append([lab if k == 0 else "", str(K)] + cells)
+        rows.append("MID")
+    rows.pop()
+    p = R.write_tab(2, "tabA_t2_mqar_full.tex", "llrrr", ["Model (trained K, regime)", "test K", "near", "far", "mixed"],
+                    rows, "% MQAR final-test accuracy, mean +/- sd over seeds 6304/6305/6306; bold = the model's trained "
+                          "cell; 'dense K16 + test W=64 mask' = the dense K16 mixed models evaluated with a W=64 window "
+                          "mask applied at test time only")
+    R.record(p, S, [f"{PB}/summary.json"] + [f"{PB}/runs/dense_K16_mixed_s{s}.json" for s in (6304, 6305, 6306)])
     rows = []
     bins = ["[0,32)", "[32,64)", "[64,128)", "[128,256)"]
     for g, lab in GROUP_ROWS:
@@ -510,22 +530,25 @@ def tabA_kquant():
     cmp_ = R.load(f"{PC}/k_quant_convention_compare.json")
     rows = []
     for pid, r in d["prompts"].items():
-        for key, lab in (("old/channel", "clamped zero-point (bug), channel"), ("old/token", "clamped zero-point (bug), token"),
-                         ("fixed/channel", "min/offset, channel"), ("fixed/token", "min/offset, token"),
-                         ("exact_fp32_meta/channel", "min/offset FP32 meta, channel")):
+        rows.append([f"\\multicolumn{{7}}{{l}}{{\\textit{{{pid}}}}}"])
+        for key, lab, lay in (("old/channel", "clamped zp (bug)", "ch."), ("old/token", "clamped zp (bug)", "tok."),
+                              ("fixed/channel", "min/offset", "ch."), ("fixed/token", "min/offset", "tok."),
+                              ("exact_fp32_meta/channel", "min/offset, FP32 meta", "ch.")):
             post, pre = r["post_rope_K"][key], r["pre_rope_K"][key]
-            rows.append([pid, lab, f"{post['rel_mean_over_layers']:.3f}", f"{post['rel_all_layers']:.3f}",
+            rows.append([lab, lay, f"{post['rel_mean_over_layers']:.3f}", f"{post['rel_all_layers']:.3f}",
                          f"{post['share_of_sq_error_in_first_group']:.3f}", f"{post['top10_channels_share_of_sq_error']:.2f}",
                          f"{pre['rel_mean_over_layers']:.3f}"])
         c = cmp_[pid]
-        rows.append([pid, "zero-point unclamped, channel / token", f"{c['K_post/channel/zp_unclamped']['mean_over_layers']:.3f} / "
+        rows.append(["unclamped zp", "ch. / tok.", f"{c['K_post/channel/zp_unclamped']['mean_over_layers']:.3f} / "
                      f"{c['K_post/token/zp_unclamped']['mean_over_layers']:.3f}", "", "", "", ""])
         rows.append("MID")
-    rows.pop()
+    rows.append(["\\multicolumn{7}{@{}p{4.2in}@{}}{\\footnotesize zp = zero-point; ch. / tok. = K grouped per channel / "
+                 "per token; rel. err = relative reconstruction error of post-RoPE K (mean over layers; pooled = over "
+                 "all layers); 1st-group share = share of squared error in the first group; top-10 ch. = share in the 10 "
+                 "worst channels; pre-RoPE = mean relative error of pre-RoPE K.}"])
     p = R.write_tab(2, "tabA_t2_kquant.tex", "llrrrrr",
-                    ["Prompt", "Quantizer, K layout", "rel. err (mean L)", "pooled", "1st-group share", "top-10 ch.",
-                     "pre-RoPE"], rows, "% INT4 group-64 K reconstruction error on real cached keys; LANDSCAPE or "
-                                        "appendix full width")
+                    ["Quantizer", "K layout", "rel. err", "pooled", "1st-group", "top-10 ch.", "pre-RoPE"], rows,
+                    "% INT4 group-64 K reconstruction error on real cached keys")
     R.record(p, S, [f"{PC}/k_quant_diagnostics.json", f"{PC}/k_quant_convention_compare.json"])
 
 
