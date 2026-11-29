@@ -33,7 +33,7 @@ KVCOL = {"fp16": R.OI["black"], "sink_recent": R.OI["orange"], "qaware": R.OI["b
 
 # ---------------------------------------------------------------- Part A
 def fig3():
-    w, h = 5.5, 1.75
+    w, h = 5.5, 1.60
     tim = R.load(f"{PA}/timing.jsonl")
     cor = R.load(f"{PA}/correctness.json")["grid"]
     f = R.fig(w, h)
@@ -208,7 +208,7 @@ def fig4():
     a.imshow(M, cmap="Blues", vmin=0, vmax=1, aspect="auto")
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):
-            a.text(j, i, f"{M[i, j]:.2f}", ha="center", va="center", fontsize=4.6,
+            a.text(j, i, f"{M[i, j]:.2f}", ha="center", va="center", fontsize=5.5,
                    color="white" if M[i, j] > 0.6 else "black")
         j = CELLS.index(trained_cell(GROUP_ROWS[i][0]))
         a.add_patch(Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, ec=R.OI["verm"], lw=0.9))
@@ -406,7 +406,7 @@ def fig5():
     P = R.load(f"{PC}/summary.json")
     rows = qrows()
     f = R.fig(w, h)
-    gs = f.add_gridspec(2, 3, height_ratios=[3.3, 1])
+    gs = f.add_gridspec(2, 3, height_ratios=[1.45, 1])
     a, b, c = f.add_subplot(gs[0, 0]), f.add_subplot(gs[0, 1]), f.add_subplot(gs[0, 2])
     m_ax = f.add_subplot(gs[1, :])
     pos = ["start", "middle", "end"]
@@ -458,8 +458,8 @@ def fig5():
     kept = tuple(Rectangle((0, 0), 1, 1, color=KVCOL[m]) for m in ("sink_recent", "qaware", "hybrid"))
     m_ax.legend([kept, Rectangle((0, 0), 1, 1, color="#D9D9D9"), Rectangle((0, 0), 1, 1, color=R.OI["yellow"], alpha=0.6)],
                 ["FP16 kept", "INT2 (hybrid)", "gold evidence"], handler_map={tuple: HandlerTuple(ndivide=None, pad=0)},
-                loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=3, fontsize=5.5, frameon=False, borderaxespad=0.1,
-                handlelength=1.6, columnspacing=0.8)
+                loc="center left", bbox_to_anchor=(1.0, 0.5), ncol=1, fontsize=5.5, frameon=False, borderaxespad=0.3,
+                handlelength=1.6, labelspacing=0.2)
     m_ax.set_xlim(0, L)
     m_ax.set_ylim(-0.6, 2.6)
     m_ax.set_yticks([2, 1, 0], ["sink+recent", "question-aware", "hybrid"], fontsize=5.5)
@@ -469,6 +469,10 @@ def fig5():
              columnspacing=0.8, handlelength=1.0)
     for ax, l in zip((a, b, c, m_ax), "abcd"):
         R.panel(ax, l)
+    f.canvas.draw()
+    strip_h = m_ax.get_position().height * h
+    print(f"fig5 (d) strip height: {strip_h:.3f} in")
+    assert strip_h >= 0.45, strip_h
     R.record(R.save(f, 2, "fig5_kv.pdf", w, h), S, [f"{PC}/summary.json", f"{PC}/quality_s0.jsonl", f"{PC}/quality_s1.jsonl"])
 
 

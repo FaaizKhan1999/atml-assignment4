@@ -119,7 +119,7 @@ SMALLF = 6.5
 
 
 def fig2():
-    w, h = 5.5, 2.0
+    w, h = 5.5, 1.85
     g = R.load("results/task1/diagnostics.json")
     qp = R.load("results/task1/q3proj_allocation.json")
     f = R.fig(w, h)
