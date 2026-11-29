@@ -65,7 +65,7 @@ def mk(ax, fam, xs, ys, line, ms=3.2, open_mask=None):
 
 
 def fig1():
-    w, h = 5.5, 1.85
+    w, h = 5.5, 1.65
     f = R.fig(w, h)
     axs = f.subplots(1, 4)
     ser = series()

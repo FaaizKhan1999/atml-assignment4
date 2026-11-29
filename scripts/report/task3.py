@@ -37,7 +37,7 @@ def align_rows():
 
 
 def fig6():
-    w, h = 5.5, 1.85
+    w, h = 5.5, 1.65
     f = R.fig(w, h)
     a, b, c = f.subplots(1, 3, width_ratios=[1, 1.35, 1])
     for run in RUNS:
@@ -97,7 +97,7 @@ def fig6():
 
 
 def fig7():
-    w, h = 5.5, 1.85
+    w, h = 5.5, 1.65
     f = R.fig(w, h)
     a, b, c = f.subplots(1, 3, width_ratios=[1.3, 1, 1.1])
     comps = [("draft_s", "draft proposal", R.OI["blue"]), ("verify_s", "target verification", R.OI["orange"]),
@@ -127,7 +127,7 @@ def fig7():
     a.text(7.6, 1.01, "$\\gamma$=4", transform=a.get_xaxis_transform(), ha="center", fontsize=5.5)
     a.set_ylabel("time per output token (ms)")
     a.legend(fontsize=4.8, loc="upper center", ncol=3, handlelength=0.8, columnspacing=0.4, bbox_to_anchor=(0.5, 0.99))
-    a.set_ylim(0, a.get_ylim()[1] * 1.35)
+    a.set_ylim(0, a.get_ylim()[1] * 1.5)
     al = np.linspace(0.5, 1.0, 101)
     for g, ls in ((2, "-"), (4, "--")):
         cm = P["step6"][f"gamma{g}"]["original"]["cost_model"]["256"]

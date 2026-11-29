@@ -186,7 +186,7 @@ def figA_curves():
 
 
 def fig4():
-    w, h = 5.5, 2.45
+    w, h = 5.5, 2.15
     G = R.load(f"{PB}/summary.json")["groups"]
     mc = mask_control()
     f = R.fig(w, h)
@@ -209,7 +209,7 @@ def fig4():
         _curve(b, G[g], col, ls, lab)
     b.set_xlabel("update")
     b.set_ylabel("dev acc. (trained cell)")
-    b.set_ylim(-0.05, 1.55)
+    b.set_ylim(-0.05, 1.75)
     b.set_yticks([0, 0.5, 1.0])
     b.legend(ncol=4, fontsize=5.0, loc="upper center", handlelength=1.2, columnspacing=0.5, borderaxespad=0.1)
     bins = ["[0,32)", "[32,64)", "[64,128)", "[128,256)"]
@@ -223,7 +223,7 @@ def fig4():
     c.set_xticks(mids, ["0-32", "32-64", "64-128", "128-256"], fontsize=5.5)
     c.set_xlabel("query-source distance (mixed K=16 test)")
     c.set_ylabel("accuracy")
-    c.set_ylim(-0.05, 1.55)
+    c.set_ylim(-0.05, 1.75)
     c.set_yticks([0, 0.5, 1.0])
     c.legend(ncol=4, fontsize=5.0, loc="upper center", handlelength=1.2, columnspacing=0.5, borderaxespad=0.1)
     R.panel(a, "a", dx=-0.02)
@@ -382,7 +382,7 @@ def tab2_kv_contrasts():
 
 
 def fig5():
-    w, h = 5.5, 2.3
+    w, h = 5.5, 2.15
     P = R.load(f"{PC}/summary.json")
     rows = qrows()
     f = R.fig(w, h)
