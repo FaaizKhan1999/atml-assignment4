@@ -29,3 +29,12 @@ kaggle/kernels/
 .DS_Store
 *.log
 .claude/settings.local.json
+
+# LaTeX build artefacts
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fls
+report/*.fdb_latexmk
+report/*.out
+report/*.synctex.gz
